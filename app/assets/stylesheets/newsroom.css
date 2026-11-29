@@ -269,7 +269,36 @@ html:not(.dark) .dashboard-metric-card{border:1.5px solid #9dabb8;box-shadow:0 4
 .fect-notes-empty { margin: 0; padding: 30px 16px; color: var(--news-muted); }
 
 .fect-home .highlights-section { padding-top: 54px; }
-.fect-home .featured-slide { box-shadow: var(--news-shadow); }
+.fect-home .featured-slide {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  box-shadow: var(--news-shadow);
+}
+
+.fect-home .featured-copy { padding: clamp(18px, 2.4vw, 28px); }
+.fect-home .featured-copy h3 {
+  margin-block: 9px 7px;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+}
+
+.fect-home .featured-copy p { margin-bottom: 11px; line-height: 1.55; }
+.fect-home .featured-link { margin-top: 12px; }
+
+.fect-home .featured-image {
+  position: relative;
+  min-height: 190px;
+}
+
+.fect-home .featured-image > :is(img, .news-cover-placeholder) {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  max-height: none;
+}
+
+.fect-home .featured-image .news-cover-placeholder > b {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
 
 .fect-home .newsroom-feed .category-tabs {
   justify-content: flex-start;
@@ -282,6 +311,16 @@ html:not(.dark) .dashboard-metric-card{border:1.5px solid #9dabb8;box-shadow:0 4
 .fect-home .category-tab { min-height: 44px; }
 .fect-home :is(.card-copy, .featured-copy, .most-commented) { overflow-wrap: anywhere; }
 
+@media (min-width: 761px) {
+  .fect-home .highlights-section {
+    max-width: 740px;
+    margin-inline: auto;
+  }
+
+  .fect-home .featured-copy { padding: 18px 22px; }
+  .fect-home .featured-image { min-height: 160px; }
+}
+
 @media (max-width: 850px) {
   .fect-hero-layout { gap: 26px; }
   .fect-home .newsroom-columns { grid-template-columns: minmax(0, 1fr); }
@@ -289,6 +328,14 @@ html:not(.dark) .dashboard-metric-card{border:1.5px solid #9dabb8;box-shadow:0 4
     border-left: 0;
     border-top: 1px solid var(--news-line);
     padding: 24px 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .fect-home .featured-slide { grid-template-columns: minmax(0, 1fr); }
+  .fect-home .featured-image {
+    min-height: 0;
+    height: clamp(120px, 26vw, 155px);
   }
 }
 
