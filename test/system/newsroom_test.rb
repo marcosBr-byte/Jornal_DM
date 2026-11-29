@@ -5,6 +5,18 @@ class NewsroomBrowserTest < ApplicationSystemTestCase
     @first = user.articles.create!(title: "Primeiro destaque de tecnologia", body: "Conhecimento da comunidade", category: "Tecnologia", author: "Equipe", status: :published, featured: true, published_at: 1.hour.ago)
     @second = user.articles.create!(title: "Segundo destaque de esportes", body: "Conquistas da comunidade", category: "Esportes", author: "Equipe", status: :published, featured: true, published_at: 2.hours.ago)
   end
+  test "long headlines and excerpts stay within the mobile news layout" do
+    @first.update!(title: "Projeto #{'interdisciplinaridade' * 4}", body: "Confira https://exemplo.test/#{'recurso' * 18}")
+    @first.comments.create!(body: "Um projeto importante", status: :approved)
+
+    page.current_window.resize_to(390, 844)
+    [ root_path, articles_path ].each do |path|
+      visit path
+      assert_selector ".news-card h3", text: @first.title
+      assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    end
+  end
+
   test "highlights rotate after five seconds and have manual accessible controls" do
     page.current_window.resize_to(1440, 1000)
     visit root_path

@@ -30,11 +30,26 @@ class LiveUpdatesBrowserTest < ApplicationSystemTestCase
     assert_equal 1, @article.reload.reads_count
   end
   test "dashboard refreshes publications without replacing unsaved editor text" do
+    page.current_window.resize_to(390, 844)
+    @article.update!(title: "Monitorias promovem ações que transformam conhecimento em cidadania e fortalecem a comunidade escolar")
     visit new_user_session_path
     fill_in "E-MAIL", with: @user.email
     fill_in "SENHA", with: "LiveBrowserPassword123!"
     click_on "Entrar no painel →"
     assert_selector "#editorPanel", wait: 15
+    within("#managePanel article") do
+      assert_text @article.title
+      assert_link "Editar"
+      assert_button "Excluir"
+    end
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const panel = document.querySelector("#managePanel").getBoundingClientRect();
+        const card = document.querySelector("#managePanel article").getBoundingClientRect();
+        return card.left >= panel.left && card.right <= panel.right &&
+          document.documentElement.scrollWidth <= window.innerWidth;
+      })()
+    JS
     fill_in "TÍTULO DA NOTÍCIA *", with: "Rascunho que ainda estou escrevendo"
     faster_updates
     @user.articles.create!(title: "Publicação recebida de outra aba", body: "Texto novo", category: "Cultura", author: "Equipe", status: :published)

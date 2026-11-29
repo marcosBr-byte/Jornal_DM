@@ -309,7 +309,20 @@ html:not(.dark) .dashboard-metric-card{border:1.5px solid #9dabb8;box-shadow:0 4
 .fect-home .newsroom-feed > .section-heading { margin-bottom: 18px; }
 
 .fect-home .category-tab { min-height: 44px; }
-.fect-home :is(.card-copy, .featured-copy, .most-commented) { overflow-wrap: anywhere; }
+.newsroom-columns > *,
+.featured-slide > *,
+.most-commented li > * { min-width: 0; }
+
+:is(.card-copy, .featured-copy, .most-commented, .category-tab, .card-category, .news-cover-placeholder, .news-article) {
+  overflow-wrap: anywhere;
+}
+
+.category-tab {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.card-category { max-width: calc(100% - 30px); }
 
 @media (min-width: 761px) {
   .fect-home .highlights-section {
