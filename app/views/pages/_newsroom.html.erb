@@ -1,8 +1,6 @@
 <%= render "pages/ticker" %>
-<% if current_environment == "dm" %>
-<section class="dm-wrap brand-hero" aria-label="Jornal DM, a voz da escola"><div class="brand-art brand-logo"><%= image_tag "jornal_dm_logo.png", alt: "Logo do Jornal DM", width: 1448, height: 1086, class: "floating-logo" %><span>A VOZ DA NOSSA COMUNIDADE</span></div><div class="brand-copy"><span class="section-kicker">JORNALISMO ESCOLAR</span><h1>A nossa escola<br>tem muito a <em>contar.</em></h1><p>Histórias, descobertas e conquistas.<br>Um olhar atento para o que nos conecta.</p><%= link_to "Descubra as últimas notícias ↗", articles_path, class: "text-action" %></div></section>
-<% else %>
-<%= render "pages/fect_wall", articles: @recent_fect_articles %>
+<% if current_environment == "fect" %>
+  <%= render "pages/fect_wall", articles: @recent_fect_articles %>
 <% end %>
 <div id="news-highlights" class="dm-wrap" data-live-region><%= render "pages/highlights" %></div>
-<%= render "articles/list", home: true, heading: ("Notícias da feira" if current_environment == "fect") %>
+<%= render "articles/list", home: true, page_heading: current_environment == "dm", heading: ("Notícias da feira" if current_environment == "fect") %>

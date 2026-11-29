@@ -66,7 +66,7 @@ class PhotosController < ApplicationController
     if setting && !setting.uploads_enabled?
       return render plain: "O recebimento de fotografias deste ambiente está temporariamente fechado.", status: :service_unavailable
     end
-    return unless Rails.env.production? && !ENV["ACTIVE_STORAGE_SERVICE"].in?(%w[amazon r2])
+    return if EditorialImage.uploads_available?
     render plain: "O envio de fotografias aguarda a configuração de armazenamento externo persistente.", status: :service_unavailable
   end
 end

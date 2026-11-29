@@ -1,6 +1,10 @@
 require "vips"
 class EditorialImage
   SIZES = [ 240, 640, 1000, 1200 ].freeze
+  def self.uploads_available?
+    !Rails.env.production? || ActiveStorage::Blob.service.name.in?(%i[database amazon r2])
+  end
+
   def self.bytes(attachment, size)
     width = Integer(size, exception: false)
     return [ attachment.download, attachment.content_type ] unless SIZES.include?(width)

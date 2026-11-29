@@ -224,6 +224,46 @@ class InteractiveSystemTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "production uploads compress and persist images in the database service" do
+    previous_environment = Rails.env
+    previous_service = ActiveStorage::Blob.service
+    Rails.env = "production"
+    ActiveStorage::Blob.service = ActiveStorage::Blob.services.fetch(:database)
+
+    sign_in @admin
+    Tempfile.create([ "image", ".png" ]) do |file|
+      # High-detail input forces the optimizer to reduce both quality and dimensions.
+      pixels = Random.new(42).bytes(1200 * 1200 * 3)
+      Vips::Image.new_from_memory(pixels, 1200, 1200, 3, :uchar).copy(interpretation: :srgb).pngsave(file.path)
+
+      post admin_articles_path, params: { article: { title: "Capa no banco", body: "Texto", author: "Redação", category: "Cultura", cover: Rack::Test::UploadedFile.new(file.path, "image/png") } }
+      assert_response :see_other
+      cover = Article.find_by!(title: "Capa no banco").cover
+
+      post admin_events_path, params: { event: { title: "Evento com imagem", location: "Escola", starts_at: 1.day.from_now, image: Rack::Test::UploadedFile.new(file.path, "image/png") } }
+      assert_response :see_other
+      event_image = Event.find_by!(title: "Evento com imagem").image
+
+      post "/fect/enviar-fotos", params: { images: [ Rack::Test::UploadedFile.new(file.path, "image/png") ], consent: "1" }, headers: { "Accept" => "application/json" }
+      assert_response :created
+      photo = PhotoSubmission.in_environment("fect").sole
+
+      [ cover, event_image, photo.image ].each do |attachment|
+        assert_equal "database", attachment.blob.service_name
+        assert StoredFile.exists?(key: attachment.key)
+        assert_equal "image/webp", attachment.content_type
+        assert_operator attachment.byte_size, :<=, 300.kilobytes
+      end
+      assert_operator photo.width, :<, 1200
+      assert_equal photo.width, photo.height
+      assert_equal File.size(file.path), photo.original_bytes
+      assert_equal photo.image.byte_size, photo.optimized_bytes
+    end
+  ensure
+    Rails.env = previous_environment
+    ActiveStorage::Blob.service = previous_service
+  end
+
   test "future publications are visible only to editors until scheduled time" do
     @dm.update!(published_at: 1.day.from_now)
     get article_path(@dm)

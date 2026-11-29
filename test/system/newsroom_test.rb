@@ -24,14 +24,9 @@ class NewsroomBrowserTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.querySelector('.ticker-group').getBoundingClientRect().width >= document.querySelector('.ticker-window').clientWidth")
     assert page.evaluate_script("Math.abs(document.querySelectorAll('.ticker-group')[0].getBoundingClientRect().width - document.querySelectorAll('.ticker-group')[1].getBoundingClientRect().width) < 1")
     assert page.evaluate_script("(() => {const track = document.querySelector('.ticker-track'); const animation = track.getAnimations()[0]; const saved = animation.currentTime; animation.pause(); animation.currentTime = 1000; const x1 = new DOMMatrix(getComputedStyle(track).transform).m41; animation.currentTime = 2000; const x2 = new DOMMatrix(getComputedStyle(track).transform).m41; animation.currentTime = saved; animation.play(); return x2 < x1})()")
-    initial_y = page.evaluate_script("new DOMMatrix(getComputedStyle(document.querySelector('.floating-logo')).transform).m42")
-    Selenium::WebDriver::Wait.new(timeout: 5).until { (page.evaluate_script("new DOMMatrix(getComputedStyle(document.querySelector('.floating-logo')).transform).m42") - initial_y).abs > 1 }
-    assert_equal "journal-logo-float", page.evaluate_script("getComputedStyle(document.querySelector('.floating-logo')).animationName")
-    assert_selector ".brand-hero img", count: 1
-    assert_no_selector ".floating-card"
+    assert_no_selector ".brand-hero"
+    assert_selector ".newsroom-feed h1", text: /Últimas notícias/
     assert_equal "center", page.evaluate_script("getComputedStyle(document.querySelector('.category-tabs')).justifyContent")
-    assert page.evaluate_script("document.querySelector('.brand-logo').getBoundingClientRect().left < document.querySelector('.brand-copy').getBoundingClientRect().left")
-    assert page.evaluate_script("Array.from(document.querySelectorAll('.brand-hero img')).every(image => image.complete && image.naturalWidth > 0)")
     page.execute_script("window.scrollTo(0, 0)")
     save_screenshot Rails.root.join("tmp/screenshots/jornal-desktop-light.png")
     find("#themeToggle").click

@@ -10,8 +10,8 @@ class PortalRefinementTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "header nav a.news-nav-link[href=?]", fect_path, text: /FECT/
     assert_select ".editorial-section,.newsroom-bottom", count: 0
-    assert_select ".brand-card", count: 0
-    assert_select ".brand-logo img[src$='.png']"
+    assert_select ".brand-hero,.brand-card", count: 0
+    assert_select "header .journal-logo[src$='.png']"
     assert_select ".category-tab svg", count: Article.category_names("dm").size + 1
     assert_select "header .admin-person svg", count: 1
     assert_select ".masthead-brand strong", text: "Jornal DM"

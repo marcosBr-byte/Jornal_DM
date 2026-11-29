@@ -7,14 +7,13 @@ class LiveUpdatesBrowserTest < ApplicationSystemTestCase
   def faster_updates
     page.execute_script("document.body.setAttribute('data-live-updates-interval-value', '700')")
   end
-  test "new headlines appear automatically while the logo and ticker keep running" do
+  test "new headlines appear automatically while the ticker keep running" do
     visit root_path
     faster_updates
-    page.execute_script("window.liveLogo = document.querySelector('.floating-logo'); window.liveTicker = document.querySelector('#news-ticker');")
+    page.execute_script("window.liveTicker = document.querySelector('#news-ticker');")
     @user.articles.create!(title: "Novidade publicada agora", body: "Uma nova história", category: "Tecnologia", author: "Equipe", status: :published)
     assert_selector ".news-card h3", text: "Novidade publicada agora", wait: 15
     assert_selector ".ticker-group a", text: /Novidade publicada agora/, wait: 15
-    assert page.evaluate_script("window.liveLogo === document.querySelector('.floating-logo')")
     assert page.evaluate_script("window.liveTicker === document.querySelector('#news-ticker')")
     assert_equal "running", page.evaluate_script("getComputedStyle(document.querySelector('.ticker-track')).animationPlayState")
     assert_equal root_path, page.current_path

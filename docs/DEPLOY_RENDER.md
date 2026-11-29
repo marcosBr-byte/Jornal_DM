@@ -55,11 +55,11 @@ Quando o deploy terminar, abra a URL **https://...onrender.com** exibida pelo Re
 
 O administrador é criado na primeira inicialização. Os seeds não substituem a senha de uma conta existente. Para recuperação por e-mail, configure um endereço real e SMTP; isso não é necessário para abrir o portal ou entrar no painel com a senha.
 
-## Capas e persistência
+## Imagens e persistência
 
-O plano Free não oferece disco persistente. Por isso, ACTIVE_STORAGE_SERVICE=database guarda as capas no PostgreSQL do Neon. As imagens continuam limitadas a JPEG, PNG e WebP de até 1,5 MB e são entregues pelo controller que verifica as permissões dos rascunhos.
+O plano Free não oferece disco persistente. Por isso, o Active Storage usa `ACTIVE_STORAGE_SERVICE=database` para guardar capas de notícias, imagens de eventos e fotos da galeria no PostgreSQL do Neon. Os formulários aceitam JPEG, PNG e WebP de até 10 MB. Antes de gravar, o sistema converte a imagem para WebP com até 1.200 pixels no maior lado. Se o arquivo exceder 300 KB, reduz a qualidade e, se necessário, as dimensões, mantendo a proporção da imagem.
 
-Os dados e as imagens usam a cota de armazenamento do Neon. Este modo foi preparado para uma prévia ou portal pequeno; para maior volume, configure um bucket privado S3 compatível. Capas já armazenadas em outros serviços continuam usando o serviço registrado em cada arquivo.
+Os dados e as imagens usam a cota de armazenamento do Neon. A compressão se aplica aos novos uploads.
 
 ## Limites do plano gratuito
 

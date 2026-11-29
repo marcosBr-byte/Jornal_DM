@@ -16,8 +16,9 @@ class NewsroomTest < ActionDispatch::IntegrationTest
     assert_select "[data-carousel-interval-value='5000']"
     assert_select ".ticker-group a", text: /Tecnologia na nossa escola/, count: 2
     assert_select ".category-tab", text: "Tecnologia"
-    assert_select ".brand-hero img[src$='.png']", count: 1
+    assert_select ".brand-hero", count: 0
     assert_select "#fect-recent", count: 0
+    assert_select ".newsroom-feed h1", text: /Últimas notícias/
     assert_select ".featured-slide h3", text: @fect.title, count: 0
     get fect_path
     assert_response :success

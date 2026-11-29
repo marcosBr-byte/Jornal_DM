@@ -50,8 +50,8 @@ module Admin
       @permitted_article_params ||= begin
         attributes = params.require(:article).permit(:environment, :title, :summary, :body, :body_format, :author, :category, :published_at, :featured, :cover, :lock_version).to_h.symbolize_keys
         if attributes[:cover].present? && action_name != "preview"
-          if Rails.env.production? && !ENV["ACTIVE_STORAGE_SERVICE"].in?(%w[amazon r2])
-            raise PhotoOptimizer::InvalidImage, "Configure S3 ou R2 para enviar novas imagens. As capas existentes foram preservadas."
+          unless EditorialImage.uploads_available?
+            raise PhotoOptimizer::InvalidImage, "Configure um armazenamento persistente para enviar novas imagens."
           end
           result = PhotoOptimizer.call(attributes[:cover])
           attributes[:cover] = { io: StringIO.new(result[:bytes]), filename: "capa.webp", content_type: "image/webp", metadata: result.except(:bytes) }

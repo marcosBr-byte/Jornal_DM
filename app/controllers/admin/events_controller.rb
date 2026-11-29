@@ -40,8 +40,8 @@ module Admin
     def event_params
       attributes = params.require(:event).permit(:title, :description, :starts_at, :location, :category, :environment, :image).to_h.symbolize_keys
       if attributes[:image].present?
-        if Rails.env.production? && !ENV["ACTIVE_STORAGE_SERVICE"].in?(%w[amazon r2])
-          raise PhotoOptimizer::InvalidImage, "Configure S3 ou R2 para enviar imagens de eventos."
+        unless EditorialImage.uploads_available?
+          raise PhotoOptimizer::InvalidImage, "Configure um armazenamento persistente para enviar imagens de eventos."
         end
         result = PhotoOptimizer.call(attributes[:image])
         attributes[:image] = { io: StringIO.new(result[:bytes]), filename: "evento.webp", content_type: "image/webp", metadata: result.except(:bytes) }
