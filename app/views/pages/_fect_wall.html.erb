@@ -1,0 +1,43 @@
+<section id="fect-recent" class="fect-recent" data-live-region aria-labelledby="fect-recent-title">
+  <div class="dm-wrap fect-hero-layout">
+    <div class="fect-intro">
+      <p class="fect-intro-label">Cobertura especial</p>
+      <h1 id="fect-recent-title">Últimas notícias <span>da FECT</span></h1>
+      <p class="fect-intro-description">Projetos, descobertas e histórias de quem faz a feira acontecer.</p>
+      <%= link_to "Ver todas ↗", fect_articles_path, class: "fect-intro-link" %>
+    </div>
+
+    <%= tag.div class: "fect-notes", role: "group", aria: { label: "Notícias recentes" },
+          data: { controller: ("fect-wall" if articles.size > 1) } do %>
+      <div class="fect-note-window" data-fect-wall-target="screen">
+        <% if articles.any? %>
+          <% articles.each do |article| %>
+            <article class="fect-note-slide">
+              <div class="fect-note">
+                <span class="fect-note-pin" aria-hidden="true"></span>
+                <p class="fect-note-category"><%= article.category %></p>
+                <h3><%= link_to article.title, editorial_article_path(article) %></h3>
+                <p class="fect-note-summary"><%= truncate(article.summary.presence || article.body_text, length: 145) %></p>
+                <div class="fect-note-footer">
+                  <time datetime="<%= article.published_at&.iso8601 %>"><%= article.published_at&.strftime("%d.%m.%Y") %></time>
+                  <%= link_to "Ler notícia ↗", editorial_article_path(article), aria: { label: "Ler notícia: #{article.title}" } %>
+                </div>
+              </div>
+            </article>
+          <% end %>
+        <% else %>
+          <p class="fect-notes-empty">A FECT ainda não tem notícias publicadas.</p>
+        <% end %>
+      </div>
+      <% if articles.size > 1 %>
+        <div class="fect-notes-controls" data-fect-wall-target="controls" hidden>
+          <span class="fect-notes-position" data-fect-wall-target="position">1 / <%= articles.size %></span>
+          <div class="fect-notes-buttons">
+            <button type="button" aria-label="Anterior" data-action="fect-wall#previous">↑</button>
+            <button type="button" aria-label="Próxima" data-action="fect-wall#next">↓</button>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

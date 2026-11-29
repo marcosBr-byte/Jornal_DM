@@ -17,13 +17,36 @@ class NewsroomTest < ActionDispatch::IntegrationTest
     assert_select ".ticker-group a", text: /Tecnologia na nossa escola/, count: 2
     assert_select ".category-tab", text: "Tecnologia"
     assert_select ".brand-hero img[src$='.png']", count: 1
+    assert_select "#fect-recent", count: 0
     assert_select ".featured-slide h3", text: @fect.title, count: 0
     get fect_path
     assert_response :success
     assert_select "header nav a", count: 3
+    assert_select ".event-hero, #fect-wall", count: 0
+    assert_select "#fect-recent + #news-highlights"
+    assert_select "#fect-recent h1", text: "Últimas notícias da FECT"
+    assert_select "#fect-recent a[href=?]", fect_articles_path, text: "Ver todas ↗"
     assert_select ".featured-slide h3", text: @fect.title
     assert_select ".featured-slide h3", text: @article.title, count: 0
   end
+  test "only the FECT home shows the three most recent public FECT stories as notes" do
+    @fect.update!(published_at: 4.days.ago)
+    entries = [ 3.days.ago, 2.days.ago, 1.day.ago, 1.day.from_now ].each_with_index.map do |published_at, index|
+      @admin.articles.create!(title: "Notícia FECT #{index}", body: "Conhecimento", author: "Equipe",
+        category: "Ciência", environment: "fect", status: :published, published_at: published_at)
+    end
+
+    get root_path
+    assert_response :success
+    assert_select "#fect-recent", count: 0
+
+    get fect_path
+    assert_response :success
+    assert_select "#fect-recent .fect-note h3 a", count: 3 do |links|
+      assert_equal entries.first(3).reverse.map { |article| fect_article_path(article) }, links.map { |link| link["href"] }
+    end
+  end
+
   test "reading increments once per visitor and day without locking editorial changes" do
     original_lock = @article.lock_version
     assert_difference "ArticleReading.count", 1 do

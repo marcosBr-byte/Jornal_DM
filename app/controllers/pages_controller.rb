@@ -4,6 +4,7 @@ class PagesController < ApplicationController
   end
   def fect
     load_newsroom
+    @recent_fect_articles = @articles.limit(3)
     render :fect
   end
   def school; end
