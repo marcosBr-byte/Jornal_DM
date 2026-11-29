@@ -25,7 +25,7 @@ class NewsroomTest < ActionDispatch::IntegrationTest
     assert_select "header nav a", count: 3
     assert_select ".event-hero, #fect-wall", count: 0
     assert_select "#fect-recent + #news-highlights"
-    assert_select "#fect-recent h1", text: "Últimas notícias da FECT"
+    assert_select "#fect-recent h1", text: "Mural da FECT"
     assert_select "#fect-recent a[href=?]", fect_articles_path, text: "Ver todas ↗"
     assert_select ".featured-slide h3", text: @fect.title
     assert_select ".featured-slide h3", text: @article.title, count: 0

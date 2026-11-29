@@ -31,7 +31,7 @@ class InteractionsTest < ApplicationSystemTestCase
     assert_selector "#main-navigation.is-open"
     within("#main-navigation") { click_on "FECT" }
     visit fect_path
-    assert_selector "h1", text: "Últimas notícias da FECT"
+    assert_selector "h1", text: "Mural da FECT"
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
     save_screenshot Rails.root.join("tmp/screenshots/fect-mobile.png")
     page.current_window.resize_to(1440, 1000)

@@ -3,9 +3,12 @@ require "application_system_test_case"
 class FectNotesTest < ApplicationSystemTestCase
   test "the notes cycle through FECT stories and supports manual navigation" do
     user = User.create!(email: "fect-notes@example.test", password: "BrowserSecure123!", admin: true)
-    [ "Primeira notícia", "Segunda notícia" ].each_with_index do |title, index|
+    stories = [ "Primeira notícia", "Segunda notícia" ].map.with_index do |title, index|
       user.articles.create!(title: title, body: "Cobertura da FECT", category: "Ciência", author: "Redação",
         environment: "fect", status: :published, published_at: (index + 1).days.ago)
+    end
+    File.open(Rails.root.join("app/assets/images/uma_escola_card.png")) do |image|
+      stories.first.cover.attach(io: image, filename: "capa.png", content_type: "image/png")
     end
 
     visit fect_path
@@ -25,7 +28,15 @@ class FectNotesTest < ApplicationSystemTestCase
       assert_selector ".is-current h3", text: "Primeira notícia"
     end
 
-    page.current_window.resize_to(390, 844)
-    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    [ 320, 390, 600, 768, 1024 ].each do |width|
+      page.current_window.resize_to(width, 844)
+      assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "Página excedeu a largura em #{width}px"
+      assert page.evaluate_script("document.querySelector('.fect-note-cover img').offsetWidth > 0")
+    end
+
+    page.current_window.resize_to(600, 844)
+    assert_no_selector "#main-navigation"
+    find("button[aria-controls=main-navigation]").click
+    assert_selector "#main-navigation.is-open", text: "Notícias FECT"
   end
 end
