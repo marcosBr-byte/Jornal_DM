@@ -11,12 +11,17 @@
           data: { controller: ("fect-wall" if articles.size > 1) } do %>
       <div class="fect-note-window" data-fect-wall-target="screen">
         <% if articles.any? %>
-          <% articles.each do |article| %>
+          <% articles.each_with_index do |article, index| %>
             <article class="fect-note-slide">
               <div class="fect-note">
                 <span class="fect-note-pin" aria-hidden="true"></span>
                 <p class="fect-note-category"><%= article.category %></p>
                 <h3><%= link_to article.title, editorial_article_path(article) %></h3>
+                <% if article.cover.attached? %>
+                  <div class="fect-note-cover">
+                    <%= render "articles/image", article: article, priority: index.zero? %>
+                  </div>
+                <% end %>
                 <p class="fect-note-summary"><%= truncate(article.summary.presence || article.body_text, length: 145) %></p>
                 <div class="fect-note-footer">
                   <time datetime="<%= article.published_at&.iso8601 %>"><%= article.published_at&.strftime("%d.%m.%Y") %></time>

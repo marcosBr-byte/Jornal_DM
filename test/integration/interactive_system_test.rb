@@ -213,6 +213,10 @@ class InteractiveSystemTest < ActionDispatch::IntegrationTest
       image = Vips::Image.new_from_buffer(response.body.b, "")
       assert_equal 640, image.width
       @fect.cover.attach(article.cover.blob)
+      get fect_path
+      assert_select "#fect-recent .fect-note-cover img", count: 1 do |images|
+        assert_equal cover_fect_article_path(@fect), URI.parse(images.first["src"]).path
+      end
       get cover_fect_article_path(@fect, size: 640)
       assert_response :success
       get cover_article_path(@fect)

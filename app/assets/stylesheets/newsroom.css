@@ -190,6 +190,17 @@ html:not(.dark) .dashboard-metric-card{border:1.5px solid #9dabb8;box-shadow:0 4
 .fect-note h3 a:hover { text-decoration: underline; }
 .fect-note a:focus-visible { outline-color: #284257; }
 
+.fect-note-cover { margin-top: 12px; }
+
+.fect-note-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
 .fect-note-summary {
   margin: 12px 0 16px;
   font-size: .9rem;
